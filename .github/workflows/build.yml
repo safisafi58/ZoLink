@@ -41,3 +41,32 @@ jobs:
           name: ZoLink-Android-APK
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+
+  ios:
+    name: Build iOS app (unsigned)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android and iOS platform projects
+        run: flutter create --platforms=android,ios --org com.safisafi58 .
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build iOS without code signing
+        run: flutter build ios --release --no-codesign
+
+      - name: Upload iOS app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZoLink-iOS-App-Unsigned
+          path: build/ios/iphoneos/Runner.app
+          if-no-files-found: error
